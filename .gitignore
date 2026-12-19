@@ -1,0 +1,19 @@
+# Only reviewed public SDK files belong in this repository.
+*
+!/.gitignore
+!/README.md
+!/CHANGELOG.md
+!/SECURITY.md
+!/package.json
+!/qorienta-sizing.mjs
+!/qorienta-sizing.d.mts
+!/check-sizing.mjs
+!/sizing-counts.json
+!/assets/
+!/assets/qorienta.png
+!/docs/
+!/docs/API.md
+!/examples/
+!/examples/compare.mjs
+!/tests/
+!/tests/sizing.test.mjs
