@@ -13,7 +13,7 @@ How much space does an ML-KEM public key and ciphertext take in a JSON record? C
 ## Try it in a terminal
 
 ```sh
-git clone https://github.com/khaledalkamel1996-dot/QORIENTA.git
+git clone https://github.com/QORIENTA/QORIENTA.git
 cd QORIENTA
 node examples/compare.mjs
 ```
