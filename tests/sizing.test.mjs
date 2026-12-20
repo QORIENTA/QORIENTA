@@ -25,6 +25,19 @@ function expected(variant, limit) {
   };
 }
 
+function apiReport(variant, limit) {
+  const row = published[variant];
+  return {
+    version: "1.0.0", ...expected(variant, limit),
+    standard: {
+      specification: "FIPS 203 (final, 2024)",
+      publicKeyBytes: row.publicKey,
+      privateKeyBytes: {512: 1632, 768: 2400, 1024: 3168}[variant],
+      ciphertextBytes: row.ciphertext, sharedSecretBytes: 32,
+    },
+  };
+}
+
 async function withFetch(mock, run) {
   const original = globalThis.fetch;
   globalThis.fetch = mock;
@@ -59,12 +72,12 @@ test("SDK forwards each variant, both limit boundaries, the abort signal and the
   await withFetch(async (url, options) => {
     calls.push({ url: String(url), options });
     const params = new URL(url).searchParams;
-    const data = expected(Number(params.get("variant")), Number(params.get("limit")));
-    return { ok: true, json: async () => ({ version: "1.0.0", ...data }) };
+    const data = apiReport(Number(params.get("variant")), Number(params.get("limit")));
+    return { ok: true, json: async () => data };
   }, async () => {
     for (const [variant, limit] of [[512, 1], [768, 3072], [1024, 1_000_000_000]]) {
       const result = await measureRecord(variant, limit, { signal });
-      assert.deepEqual(result, { version: "1.0.0", ...expected(variant, limit) });
+      assert.deepEqual(result, apiReport(variant, limit));
       assert.equal(calls.length, 1);
       const { url, options } = calls.pop();
       assert.equal(url, "https://qorienta.com/api/v1/sizes?variant=" + variant + "&limit=" + limit);
@@ -93,10 +106,46 @@ test("SDK reports HTTP failures and propagates transport and JSON errors", async
 
 test("SDK rejects mismatched request parameters and missing record formats", async () => {
   for (const change of [{ variant: 512 }, { limit: 4096 }, { raw: null }, { spki: undefined }]) {
-    const response = { ...expected(768, 3072), ...change };
+    const response = { ...apiReport(768, 3072), ...change };
     await withFetch(async () => ({ ok: true, json: async () => response }), async () => {
       await assert.rejects(measureRecord(768, 3072), /Unexpected QORIENTA sizing response/);
     });
+  }
+});
+
+test("SDK validates field types, standard sizes and byte arithmetic", async () => {
+  const fixtures = [
+    null, { version: undefined }, { standard: undefined }, { version: 1 }, { version: "2.0.0" }, { version: "1." },
+    { raw: { fits: true } }, { spki: "SPKI" },
+  ];
+  for (const [key, fields] of Object.entries({
+    standard: ["specification","publicKeyBytes","privateKeyBytes","ciphertextBytes","sharedSecretBytes"],
+    raw: ["publicKeyBytes","recordBytes","fits","remainingBytes"],
+    spki: ["publicKeyBytes","recordBytes","fits","remainingBytes"],
+  })) {
+    for (const field of fields) {
+      const row = apiReport(768, 3072)[key];
+      for (const bad of [null, String(row[field]) + "!", typeof row[field] === "number" ? row[field] + 1 : !row[field]]) {
+        if (bad !== row[field]) fixtures.push({ [key]: { ...row, [field]: bad } });
+      }
+    }
+  }
+  for (const change of fixtures) {
+    const response = change === null ? null : { ...apiReport(768, 3072), ...change };
+    await withFetch(async () => ({ ok: true, json: async () => response }), async () => {
+      await assert.rejects(measureRecord(768, 3072), /Unexpected QORIENTA sizing response/);
+    });
+  }
+});
+
+test("SDK accepts exact fits and preserves new response fields", async () => {
+  for (const variant of [512,768,1024]) {
+    for (const limit of [published[variant].rawRecord, published[variant].spkiRecord]) {
+      const response = { ...apiReport(variant, limit), extra: "example" };
+      await withFetch(async () => ({ok: true, json: async () => response}), async () => {
+        assert.deepEqual(await measureRecord(variant, limit), response);
+      });
+    }
   }
 });
 
