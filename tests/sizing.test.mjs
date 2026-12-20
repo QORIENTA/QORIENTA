@@ -3,9 +3,10 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { measureRecord } from "../qorienta-sizing.mjs";
+import { measureRecord, measureEnvelope } from "../qorienta-sizing.mjs";
 
 const cli = fileURLToPath(new URL("../check-sizing.mjs", import.meta.url));
+const envelopeCli = fileURLToPath(new URL("../measure-envelope.mjs", import.meta.url));
 const counts = JSON.parse(readFileSync(new URL("../sizing-counts.json", import.meta.url), "utf8"));
 const published = {
   512:  { publicKey: 800,  spki: 822,  ciphertext: 768,  rawRecord: 2124, spkiRecord: 2152 },
@@ -146,6 +147,87 @@ test("SDK accepts exact fits and preserves new response fields", async () => {
         assert.deepEqual(await measureRecord(variant, limit), response);
       });
     }
+  }
+});
+
+test("local metadata adds 12 bytes and reverses the raw-key fit without a request", async () => {
+  await withFetch(() => assert.fail("Unexpected network call"), async () => {
+    const measured = measureEnvelope(768, 3072, {version: 1});
+    assert.equal(measured.addedBytes, 12);
+    assert.equal(measured.raw.baseBytes, 3064);
+    assert.equal(measured.raw.recordBytes, 3076);
+    assert.equal(measured.raw.remainingBytes, -4);
+    assert.equal(measured.raw.fits, false);
+    assert.equal(measured.spki.recordBytes, 3104);
+    assert.equal(measureEnvelope(768, 3076, {version: 1}).raw.fits, true);
+    assert.equal(measureEnvelope(768, 3104, {version: 1}).spki.remainingBytes, 0);
+  });
+});
+
+test("local sizes match independently serialized compact UTF-8 JSON", () => {
+  const label = 'München 🌎 "demo"\n';
+  for (const variant of [512, 768, 1024]) {
+    const row = published[variant];
+    for (const fields of [{}, { label, nested: [true, null, 4.125, { "β": [] }] }, { "01": "\\t", "2": false }]) {
+      const added = measureEnvelope(variant, 1_000_000_000, fields);
+      assert.equal(added.addedBytes, Object.keys(fields).length ? Buffer.byteLength(JSON.stringify(fields)) - 1 : 0);
+      assert.ok(!JSON.stringify(added).includes("München"));
+      const ciphertext = Buffer.alloc(row.ciphertext).toString("base64");
+      for (const [format, keyBytes] of [["raw", row.publicKey], ["spki", row.spki]]) {
+        const publicKey = Buffer.alloc(keyBytes).toString("base64");
+        const bytes = Buffer.byteLength(JSON.stringify({publicKey, ciphertext, ...fields}));
+        assert.equal(added[format].baseBytes, row[format + "Record"]);
+        assert.equal(added[format].recordBytes, bytes);
+        assert.equal(added[format].remainingBytes, added.limit - bytes);
+      }
+    }
+  }
+});
+
+test("invalid numeric inputs and reserved fields fail locally at any depth", () => {
+  for (const args of [["768", 3072], [256, 3072], [768, 0], [768, "7"], [768, Infinity]]) {
+    assert.throws(() => measureEnvelope(...args), RangeError);
+  }
+  for (const name of ["publicKey", "CIPHERTEXT", "privateKey", "secretKey", "sharedSecret",
+      "__proto__", "constructor", "prototype", "toJSON"]) {
+    assert.throws(() => measureEnvelope(768, 3072, {nested: [{[name]: "demo"}]}), /reserved/);
+  }
+});
+
+test("rejects non-JSON values and never calls a metadata getter", () => {
+  for (const field of [undefined, Symbol(), 5n, NaN, Infinity, Number.MAX_SAFE_INTEGER+1, new Date(),
+    /x/, new Array(2), () => null, { [Symbol()]: 1 }, { get value() { assert.fail("getter ran"); } }]) {
+    assert.throws(() => measureEnvelope(768, 3072, {field}), TypeError);
+  }
+  for (const fields of [null, "{}", [], 1, false]) {
+    assert.throws(() => measureEnvelope(768, 3072, fields), TypeError);
+  }
+});
+
+test("enforces compact bytes, value count and container depth at boundaries", () => {
+  const check = metadata => measureEnvelope(512, 1, metadata);
+  assert.equal(check({x: "é".repeat(2044)}).addedBytes, 4095);
+  assert.throws(() => check({x: "é".repeat(2044) + "a"}), RangeError);
+  assert.doesNotThrow(() => check({x: Array(254).fill(0)}));
+  assert.throws(() => check({x: Array(255).fill(0)}), RangeError);
+  let metadata = {x: 0};
+  for (let i = 0; i < 7; i++) metadata = {metadata};
+  assert.doesNotThrow(() => check(metadata));
+  assert.throws(() => check({metadata}), RangeError);
+  const cycle = {};
+  cycle.x = cycle;
+  assert.throws(() => check(cycle), RangeError);
+});
+
+test("offline envelope CLI accepts synthetic JSON and hides malformed input", () => {
+  const run = (...args) => spawnSync(process.execPath, [envelopeCli, ...args], { encoding: "utf8", timeout: 10_000 });
+  assert.deepEqual(JSON.parse(run().stdout), measureEnvelope(768, 3072, {version:1}));
+  assert.deepEqual(JSON.parse(run("512","3000",'{"test":true}').stdout), measureEnvelope(512, 3000, {test:true}));
+  for (const args of [["512","1","demo-marker"], ["512","1",'{"ciphertext":"demo-marker"}'], ["768","0"]]) {
+    const failure = run(...args);
+    assert.equal(failure.status, 1);
+    assert.equal(failure.stdout, "");
+    assert.doesNotMatch(failure.stderr, /demo-marker/);
   }
 });
 
