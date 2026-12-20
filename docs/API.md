@@ -4,9 +4,45 @@
 
 Check whether a published example JSON record fits a storage limit. Each record holds a Base64-encoded public key and ciphertext. The `raw` example uses the unwrapped key. The `spki` example wraps the key in SubjectPublicKeyInfo before encoding.
 
-**Use only the two numeric inputs.** Never send keys, ciphertexts or confidential records. These tools calculate byte counts without performing cryptography.
+**The HTTP endpoint accepts only two numeric inputs.** Use the [local estimator](#local-envelope-estimator) for additional synthetic JSON fields. Never supply actual key material, ciphertexts or confidential records.
 
-## JavaScript SDK v1.0.0
+## Local envelope estimator
+
+SDK v1.1.0 adds `measureEnvelope(variant, limit, metadata = {})`. It runs synchronously in the calling process without HTTP or file access. Pass the same numeric inputs as `measureRecord` plus one plain JSON object. The object supplies **additional top-level fields**, keeping the reference key and ciphertext unchanged.
+
+```js
+import { measureEnvelope } from "./qorienta-sizing.mjs";
+
+const report = measureEnvelope(768, 3072, { version: 1 });
+console.log(report.raw.baseBytes);      // 3064
+console.log(report.addedBytes);         // 12
+console.log(report.raw.recordBytes);    // 3076
+console.log(report.raw.remainingBytes); // -4
+```
+
+The result contains `variant`, `limit`, `addedBytes`, `raw` and `spki`. Each format includes the original `baseBytes` plus `publicKeyBytes`, `recordBytes`, `fits` and `remainingBytes` for the extended record. An empty object adds zero bytes. A nonempty object adds the compact UTF-8 size of `JSON.stringify(metadata)` minus one byte because a comma replaces both outer braces. The estimator returns no input fields.
+
+| Input rule | Behavior |
+| --- | --- |
+| Metadata | Plain objects, dense arrays, strings, booleans, finite JSON numbers with safe integers, and null. The root must be a plain object. |
+| Reserved names at any depth | `publicKey`, `ciphertext`, `privateKey`, `secretKey`, `sharedSecret`, `__proto__`, `constructor`, `prototype`, `toJSON`. Matches ignore case. |
+| Bounds | At most 4,096 compact UTF-8 bytes, 256 values and eight container levels. Both counts include the root. |
+| Errors | `TypeError` for non-JSON values, accessors or reserved names. `RangeError` for invalid variant, limit, size, depth or value count. |
+
+Use synthetic fields only. A name check cannot recognize secrets in arbitrary strings. Use unique property names. JavaScript JSON parsing keeps the last duplicate name and normalizes number formatting. Other serializers may escape Unicode differently or add whitespace. Always check your final application encoding.
+
+### Run the offline example
+
+Save [measure-envelope.mjs](../measure-envelope.mjs) beside [qorienta-sizing.mjs](../qorienta-sizing.mjs). With no arguments the CLI uses 768, 3072 and `{"version":1}`. It accepts up to 4,096 UTF-16 code units of JSON text before parsing. The following examples use POSIX shell quoting.
+
+```sh
+node measure-envelope.mjs
+node measure-envelope.mjs 512 2200 '{"version":1,"labels":["demo"]}'
+```
+
+The CLI writes JSON to standard output. Invalid input produces a message on standard error and a nonzero exit code. For independent serialization checks, run `python example.py` or `go run example.go` from the repository root beside `sizing-counts.json`.
+
+## JavaScript SDK v1.1.0 · HTTP client
 
 Run this example as an ES module beside [qorienta-sizing.mjs](../qorienta-sizing.mjs) in Node.js 18 or later. The SDK also supports same-origin browser modules on `https://qorienta.com`.
 
