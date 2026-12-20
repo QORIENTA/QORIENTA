@@ -1,6 +1,4 @@
-<p align="center">
-  <img src="assets/qorienta.png" width="64" height="64" alt="QORIENTA">
-</p>
+[![QORIENTA — Quantum Security Research & Engineering](https://raw.githubusercontent.com/QORIENTA/.github/main/qorienta.svg)](https://qorienta.com/tools)
 
 # QORIENTA · ML-KEM sizing SDK
 
@@ -14,7 +12,7 @@ Will your ML-KEM record still fit after you add metadata? Measure a synthetic JS
 
 ## Try it in a terminal
 
-Use the repository or a [release archive](https://github.com/QORIENTA/QORIENTA/releases). The SDK is distributed directly for [local evaluation](LICENSE). It is not an npm release. For production or commercial permissions, contact [developers@qorienta.com](mailto:developers@qorienta.com).
+Use the repository or a [release archive](https://github.com/QORIENTA/QORIENTA/releases) for [local evaluation](LICENSE). The SDK has no npm release. For production or commercial permissions, contact [developers@qorienta.com](mailto:developers@qorienta.com).
 
 ```sh
 git clone https://github.com/QORIENTA/QORIENTA.git
@@ -87,6 +85,14 @@ go run example.go
 ```
 
 Both [Python](example.py) and [Go](example.go) print `ML-KEM-768 raw: 3064 -> 3076 bytes` for the raw-key example.
+
+## Evaluate a migration
+
+1. [Explore the tools](https://qorienta.com/tools) or [watch the tour](https://qorienta.com/tools#tour) to choose a test for your team.
+2. [Assess your readiness](https://qorienta.com/assessment) and choose a record format and byte limit to evaluate.
+3. [Request an SDK pilot](https://qorienta.com/partnerships?project=sdk#proposal) with a synthetic example and a success criterion, such as fitting both key formats within a fixed limit.
+
+The assessment supports planning. A pilot request does not grant production or commercial permissions.
 
 ## Version support
 
