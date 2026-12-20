@@ -28,7 +28,7 @@ console.log(result.spki.remainingBytes); // -20
 | `limit` | Integer from `1` through `1000000000` bytes, inclusive |
 | `options.signal` | Optional `AbortSignal`. The example sets a five-second timeout. |
 
-Invalid numbers and numeric strings reject with `RangeError` before any request. The SDK omits credentials, rejects redirects and forwards cancellation to `fetch`. A non-2xx response rejects with an error containing the HTTP status. After parsing JSON, the SDK checks that the variant and limit match and both format objects are present.
+Invalid numbers and numeric strings reject with `RangeError` before any request. The SDK omits credentials, rejects redirects and forwards cancellation to `fetch`. A non-2xx response rejects with an error containing the HTTP status. After parsing JSON, the SDK checks the request parameters, v1 version, standard byte counts and both records. Missing or inconsistent sizes, fit decisions and remaining byte counts reject with an unexpected response error.
 
 ## HTTP request
 
@@ -68,6 +68,23 @@ Supply each parameter once as decimal digits without separators or leading zeros
 ```
 
 `standard` gives binary lengths only. Each format reports the key size before Base64 encoding and the full serialized size in `recordBytes`. The raw-key record leaves 8 bytes free. The SPKI record exceeds the limit by 20 bytes. An exact fit returns `fits: true` and `remainingBytes: 0`.
+
+## Reproduce the byte count
+
+Use compact UTF-8 JSON with no whitespace or trailing newline. The empty template is exactly 32 bytes.
+
+```json
+{"publicKey":"","ciphertext":""}
+```
+
+Fill each string separately with padded Base64. For a binary field of length `n`, the encoded length is `4 × ceil(n / 3)`. The ML-KEM-768 example uses 1,088 ciphertext bytes, which encode to 1,452 characters.
+
+| Key format | Key bytes | Base64 characters | Full example record |
+| --- | ---: | ---: | ---: |
+| Raw | 1,184 | 1,580 | 32 + 1,580 + 1,452 = 3,064 bytes |
+| SPKI (DER) | 1,206 | 1,608 | 32 + 1,608 + 1,452 = 3,092 bytes |
+
+The 28-byte difference applies to this encoding and these examples. The binary lengths come from [FIPS 203](https://csrc.nist.gov/pubs/fips/203/final). The SPKI wrapper and JSON layout are separate formatting choices.
 
 ## Offline check
 
