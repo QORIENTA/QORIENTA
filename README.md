@@ -4,6 +4,8 @@
 
 # QORIENTA · ML-KEM sizing SDK
 
+[![CI](https://github.com/QORIENTA/QORIENTA/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/QORIENTA/QORIENTA/actions/workflows/ci.yml) · [Releases](https://github.com/QORIENTA/QORIENTA/releases) · [Roadmap](ROADMAP.md)
+
 **JavaScript SDK v1.0.0** · Node.js 18+ · ES modules · No runtime dependencies
 
 How much space does an ML-KEM public key and ciphertext take in a JSON record? Compare two public key formats against a byte budget before you choose a storage limit.
@@ -11,6 +13,8 @@ How much space does an ML-KEM public key and ciphertext take in a JSON record? C
 [Developer portal](https://qorienta.com/developers) · [API reference](docs/API.md) · [Try the calculator](https://qorienta.com/developers#playground) · [Changelog](CHANGELOG.md)
 
 ## Try it in a terminal
+
+Use the repository or a [release archive](https://github.com/QORIENTA/QORIENTA/releases). The SDK is distributed directly for [local evaluation](LICENSE). It is not an npm release. For production or commercial permissions, contact [developers@qorienta.com](mailto:developers@qorienta.com).
 
 ```sh
 git clone https://github.com/QORIENTA/QORIENTA.git
@@ -49,6 +53,10 @@ node --test tests/sizing.test.mjs
 ```
 
 The [offline calculator](check-sizing.mjs) builds two example records from [published byte counts](sizing-counts.json) using zero-filled placeholders. The tests use simulated HTTP responses and exercise the offline command directly.
+
+## Version support
+
+GitHub Actions runs the offline tests on Node.js 18 for compatibility and Node.js 22 and 24 for current use. Use a supported Node.js release. Changes to the API contract are tracked in the [changelog](CHANGELOG.md). Report a reproducible issue against the latest release and include your runtime version. The evaluation service has no uptime guarantee.
 
 ## Scope and support
 

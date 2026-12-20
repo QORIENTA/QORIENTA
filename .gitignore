@@ -17,3 +17,11 @@
 !/examples/compare.mjs
 !/tests/
 !/tests/sizing.test.mjs
+!/LICENSE
+!/CODE_OF_CONDUCT.md
+!/CONTRIBUTING.md
+!/SUPPORT.md
+!/ROADMAP.md
+!/.github/
+!/.github/workflows/
+!/.github/workflows/ci.yml
