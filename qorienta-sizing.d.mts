@@ -32,3 +32,27 @@ export function measureRecord<V extends Variant>(
   limit: number,
   options?: { signal?: AbortSignal },
 ): Promise<SizeReport<V>>;
+
+export type MetadataValue = string | number | boolean | null | readonly MetadataValue[] | Metadata;
+export interface Metadata {
+  readonly [field: string]: MetadataValue;
+}
+export interface EnvelopeSize extends RecordSize {
+  /** Size of the original record, without additional metadata. */
+  baseBytes: number;
+}
+export interface EnvelopeReport<V extends Variant = Variant> {
+  variant: V;
+  limit: number;
+  /** Extra UTF-8 bytes added to each format, including the separator. */
+  addedBytes: number;
+  raw: EnvelopeSize;
+  spki: EnvelopeSize;
+}
+
+/** Local only. Use a plain JSON object of synthetic fields, with no keys or records. */
+export function measureEnvelope<V extends Variant>(
+  variant: V,
+  limit: number,
+  metadata?: Metadata,
+): EnvelopeReport<V>;

@@ -8,6 +8,9 @@
 !/qorienta-sizing.mjs
 !/qorienta-sizing.d.mts
 !/check-sizing.mjs
+!/measure-envelope.mjs
+!/example.py
+!/example.go
 !/sizing-counts.json
 !/assets/
 !/assets/qorienta.png

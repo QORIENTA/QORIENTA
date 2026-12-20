@@ -1,5 +1,12 @@
 # Changelog
 
+## JavaScript SDK 1.1.0 · December 2026
+
+- Added synchronous `measureEnvelope` and TypeScript declarations for sizing synthetic JSON metadata locally.
+- Added an [offline CLI](measure-envelope.mjs) and [Python](example.py) and [Go](example.go) examples that reproduce the byte counts.
+- Added tests for UTF-8, nested fields, reserved names, input bounds, exact fits and local-only execution.
+- Kept `measureRecord`, the original offline CLI and the API v1 request and response formats unchanged.
+
 ## JavaScript SDK 1.0.0 · December 2026
 
 - Added `measureRecord(variant, limit, options)` for ML-KEM-512, ML-KEM-768 and ML-KEM-1024.

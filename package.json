@@ -1,6 +1,6 @@
 {
   "name": "@qorienta/sizing",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Compare ML-KEM public key formats in QORIENTA example JSON records.",
   "type": "module",
@@ -15,7 +15,8 @@
   "scripts": {
     "test": "node --test tests/sizing.test.mjs",
     "example": "node examples/compare.mjs",
-    "offline": "node check-sizing.mjs"
+    "offline": "node check-sizing.mjs",
+    "envelope": "node measure-envelope.mjs"
   },
   "engines": {
     "node": ">=18"
