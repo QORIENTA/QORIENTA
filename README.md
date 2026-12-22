@@ -10,6 +10,12 @@ Will your ML-KEM record still fit after you add metadata? Measure a synthetic JS
 
 [Developer portal](https://qorienta.com/developers) · [API reference](docs/API.md) · [Try the calculator](https://qorienta.com/developers#playground) · [Changelog](CHANGELOG.md)
 
+## Evidence Replay
+
+Save a synthetic case, change a limit or a launch date and see which decision changes. [Replay a record](https://qorienta.com/developers#envelope) or try [Envelope Planner](https://qorienta.com/products/envelope-planner#replay), [Evidence Clock](https://qorienta.com/products/evidence-clock#replay) and [Cutover Rehearsal](https://qorienta.com/products/cutover-rehearsal#replay).
+
+Run `node replay.mjs` for an offline example, or `node replay.mjs case.json` to recheck a downloaded case. [File format, limits and examples](docs/EVIDENCE-REPLAY.md).
+
 ## Try it in a terminal
 
 Use the repository or a [release archive](https://github.com/QORIENTA/QORIENTA/releases) for [local evaluation](LICENSE). The SDK has no npm release. For production or commercial permissions, contact [developers@qorienta.com](mailto:developers@qorienta.com).

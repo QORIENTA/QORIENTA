@@ -1,5 +1,11 @@
 # Changelog
 
+## Evidence Replay 1.0.0 · December 2026
+
+- Added local JSON export, replay and comparisons for the sizing calculator and three synthetic pilot examples.
+- Added the offline replay CLI, a versioned data format and tests for byte boundaries, dates, changes and file integrity.
+- Preserved the SDK v1.1.0 entry point, API v1 and the existing download files.
+
 ## JavaScript SDK 1.1.0 · December 2026
 
 - Added synchronous `measureEnvelope` and TypeScript declarations for sizing synthetic JSON metadata locally.
