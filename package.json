@@ -10,10 +10,15 @@
     ".": {
       "types": "./qorienta-sizing.d.mts",
       "import": "./qorienta-sizing.mjs"
+    },
+    "./evidence-replay": {
+      "types": "./evidence-replay.d.mts",
+      "import": "./evidence-replay.mjs"
     }
   },
   "scripts": {
-    "test": "node --test tests/sizing.test.mjs",
+    "test": "node --test",
+    "replay": "node replay.mjs",
     "example": "node examples/compare.mjs",
     "offline": "node check-sizing.mjs",
     "envelope": "node measure-envelope.mjs"
