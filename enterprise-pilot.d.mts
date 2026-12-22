@@ -1,0 +1,41 @@
+export type Product = "envelope-planner" | "evidence-clock" | "cutover-rehearsal";
+export type RouteId = "R1" | "R2" | "R3";
+export type CheckId = "C1" | "C2" | "C3";
+export type Route = { id: RouteId; used: number; limit: number };
+export type Check = {
+  id: CheckId;
+  team: "T1" | "T2" | "T3";
+  days: number;
+  validDays: number;
+  after: CheckId | null;
+};
+export type Plan = {
+  product: Product;
+  scope: string;
+  selected: RouteId;
+  reserve: number;
+  windowDays: number;
+  reviewDays: number;
+  maxOpen: number;
+  mode: "parallel" | "team";
+  routes: [Route, Route, Route];
+  checks: [Check, Check, Check];
+};
+export type Assessment = {
+  routes: (Route & { margin: number; over: boolean; belowReserve: boolean })[];
+  blockedRoutes: RouteId[];
+  checks: (Check & { due: boolean; start: number; end: number })[];
+  parallelDays: number;
+  teamDays: number;
+  daysShort: number;
+  openChecks: number;
+  reasons: string[];
+  status: "review" | "clear";
+};
+export type Comparison = { status: "match" | "review"; reasons: string[] };
+export const schema: "qorienta.public-plan/v2";
+export function defaultPlan(product: Product): Plan;
+export function assess(plan: Plan): Assessment;
+export function savePlan(plan: Plan): string;
+export function loadPlan(text: string, expectedProduct: Product): Plan;
+export function comparePlans(saved: Plan, current: Plan): Comparison;

@@ -16,6 +16,39 @@ Save a synthetic case, change a limit or a launch date and see which decision ch
 
 Run `node replay.mjs` for an offline example, or `node replay.mjs case.json` to recheck a downloaded case. [File format, limits and examples](docs/EVIDENCE-REPLAY.md).
 
+## Enterprise Pilot v2.0 · public planning example
+
+Two tasks need five and six days. Can one team finish them in seven? Try the [standalone module](enterprise-pilot.mjs) with Node.js 18+ in this checkout. It has [TypeScript declarations](enterprise-pilot.d.mts) and runs offline with synthetic inputs.
+
+```js
+import { defaultPlan, assess, savePlan, loadPlan, comparePlans } from "./enterprise-pilot.mjs";
+
+const baseline = defaultPlan("cutover-rehearsal");
+const json = savePlan(baseline);
+const plan = loadPlan(json, "cutover-rehearsal");
+const result = assess(plan);
+console.log(result.parallelDays, result.teamDays, result.daysShort); // 6 11 4
+console.log(result.routes.map(route => route.margin)); // [-56, -196, 0] bytes
+
+plan.checks[1].team = "T2";
+console.log(assess(plan).daysShort);                 // 0
+console.log(comparePlans(baseline, plan).reasons);  // ["C2 team changed"]
+```
+
+| Product | What to check |
+| --- | --- |
+| `envelope-planner` | Every route must retain the chosen reserve. An exact fit fails a positive reserve. Selecting R1 still checks R2 and R3. |
+| `evidence-clock` | A check opens if its validity ends before the launch window plus the review buffer. Compare parallel work with one active task per team. |
+| `cutover-rehearsal` | Apply both sets of rules. Moving work to another team can close a timing gap while route and evidence issues remain. |
+
+Use synthetic project references P-001 to P-999. Keep three routes R1–R3 and three checks C1–C3 in order. Use whole bytes for `used` and `limit` (1 to 1 billion), and `reserve` (0 to 1 million). Each check takes 1–365 days on T1, T2 or T3. Set `validDays` from 0 to 730 days from today, with 0 for missing evidence. Use a launch window of 1–365 days, a review buffer of 0–365 days and `maxOpen` from 0 to 3.
+
+Both `parallel` and `team` modes honor each check's optional `after` prerequisite. Covered checks need no work. A shared team starts the earliest available check first, breaking ties in table order. This models one possible schedule. A `clear` result means the chosen example thresholds pass. Operational approval stays with the service owner.
+
+**File compatibility.** Save the editable public plan with `savePlan` and reopen it with `loadPlan` for the same product. The plain JSON format `qorienta.public-plan/v2` accepts up to 16 KiB. Review the scope reference and active inputs with `comparePlans`, then recalculate with `assess`. A comparison can match while the plan still needs review. Open older v1 replay files with [Evidence Replay](docs/EVIDENCE-REPLAY.md). Private workshop projects use a separate format. Keep production records and personal data out of the demo.
+
+Run `node --test tests/enterprise-pilot.test.mjs` to reproduce the examples. The pilot version identifies this planning exercise. The sizing SDK remains at v1.1.0.
+
 ## Try it in a terminal
 
 Use the repository or a [release archive](https://github.com/QORIENTA/QORIENTA/releases) for [local evaluation](LICENSE). The SDK has no npm release. For production or commercial permissions, contact [developers@qorienta.com](mailto:developers@qorienta.com).
