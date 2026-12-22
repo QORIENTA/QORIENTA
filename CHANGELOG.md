@@ -1,5 +1,11 @@
 # Changelog
 
+## Enterprise Pilot v2.0 · public companion · December 2026
+
+- Added [three local planning examples](README.md#enterprise-pilot-v20--public-planning-example) covering route reserves, shared teams, prerequisites, review windows and open checks.
+- Added editable public plan JSON, product and version validation, comparisons across routes and teams, TypeScript declarations and offline regression tests.
+- Kept the sizing SDK at v1.1.0, the HTTP API at v1 and the existing Evidence Replay v1 reader unchanged.
+
 ## Evidence Replay 1.0.0 · December 2026
 
 - Added local JSON export, replay and comparisons for the sizing calculator and three synthetic pilot examples.
